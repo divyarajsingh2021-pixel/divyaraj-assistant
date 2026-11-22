@@ -59,4 +59,3 @@ def _load_builtin_tools() -> None:
     )
 
     _BUILTIN_TOOLS_LOADED = True
-

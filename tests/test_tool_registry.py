@@ -74,4 +74,3 @@ def test_builtin_tools_are_registered() -> None:
     assert expected_names.issubset(registered_names)
     for name in expected_names:
         assert get_tool(name).name == name
-

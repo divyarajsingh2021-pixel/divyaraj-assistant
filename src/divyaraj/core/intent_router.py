@@ -15,26 +15,29 @@ class ToolIntent:
 
 
 _TIME_OR_DATE_PATTERNS = (
-    r"\bwhat time (?:is it|it is)\b",
-    r"\bwhat is the time\b",
+    r"\bwhat(?:[' ]?s| is)? (?:the )?time\b",
+    r"\bwhat the time\b",
+    r"\bwhat(?:[' ]?s| is)? (?:the )?date\b",
+    r"\bwhat is date\b",
+    r"\bwhat date\b",
+    r"\btell me (?:the )?(?:time|date)\b",
     r"\btime is it\b",
-    r"\btell me the time\b",
     r"\btime now\b",
-    r"\bcurrent time\b",
+    r"\bcurrent (?:time|date)\b",
+    r"\btoday s date\b",
+    r"\btoday date\b",
+    r"\bdate today\b",
+    r"\bwhat day (?:is it|it is)\b",
     r"\btime kya (?:hai|hua)\b",
     r"\b(?:abhi )?time kya hai\b",
     r"\bsamay kya hai\b",
     r"\bkitne baje (?:hain|hai)\b",
-    r"\btoday s date\b",
-    r"\btoday date\b",
     r"\baaj ki date\b",
     r"\baaj ka date\b",
     r"\baaj (?:kya )?date (?:hai|hain)\b",
-    r"\bcurrent date\b",
-    r"\bwhat date (?:is it|it is)\b",
-    r"\bdate today\b",
-    r"\bwhat day (?:is it|it is)\b",
     r"\baaj kaun sa din hai\b",
+    r"^(?:the )?time\??$",
+    r"^(?:the )?date\??$",
 )
 _LIST_NOTE_PATTERNS = (
     r"\bmy notes\b",
@@ -86,7 +89,7 @@ def route_intent(
             re.escape(app) for app in sorted(allowed_apps, key=len, reverse=True)
         )
         app_match = re.search(
-            rf"\bopen\s+(?:the\s+)?({app_names})\b",
+            rf"\bopen\s+(?:(?:the|my|an?)\s+)?({app_names})\b",
             text,
             re.IGNORECASE,
         )

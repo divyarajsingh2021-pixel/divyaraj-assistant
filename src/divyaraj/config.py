@@ -9,9 +9,20 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 DEFAULT_ALLOWED_APPS = {
+    "browser": "https://www.google.com",
+    "calc": "calc.exe",
     "calculator": "calc.exe",
+    "chrome": "chrome.exe",
+    "cmd": "cmd.exe",
+    "edge": "msedge.exe",
     "explorer": "explorer.exe",
+    "file explorer": "explorer.exe",
+    "github": "https://github.com",
+    "gmail": "https://mail.google.com",
+    "google": "https://www.google.com",
     "notepad": "notepad.exe",
+    "terminal": "wt.exe",
+    "youtube": "https://www.youtube.com",
 }
 
 

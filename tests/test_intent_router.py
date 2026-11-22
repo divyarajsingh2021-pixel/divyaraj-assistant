@@ -22,6 +22,8 @@ def test_router_matches_speech_variants_for_time_and_date() -> None:
         "what time it is?",
         "WHAT TIME IS IT!!!",
         "what's the time",
+        "what the time",
+        "what is date",
         "tell me the time.",
         "time now",
         "current time please",
@@ -74,11 +76,16 @@ def test_router_matches_web_search_and_allowlisted_app() -> None:
     """Explicit web lookup and allowed app requests select their tools."""
     search_intent = route_intent("search the web for local weather")
     app_intent = route_intent("open calculator", {"calculator": "calc.exe"})
+    gmail_intent = route_intent(
+        "can u open my gmail", {"gmail": "https://mail.google.com"}
+    )
 
     assert search_intent is not None
     assert search_intent.arguments == {"query": "local weather"}
     assert app_intent is not None
     assert app_intent.arguments == {"app": "calculator"}
+    assert gmail_intent is not None
+    assert gmail_intent.arguments == {"app": "gmail"}
     assert route_intent("open powershell", {"calculator": "calc.exe"}) is None
 
 

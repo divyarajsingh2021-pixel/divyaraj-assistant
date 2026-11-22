@@ -1,5 +1,6 @@
 """Agent loop coordinating conversation, tools, and safety."""
 
+import re
 import sqlite3
 from collections.abc import Sequence
 
@@ -120,6 +121,18 @@ class Agent:
                 messages.append({"role": "tool", "name": tool_name, "content": result})
                 continue
             if not response.tool_calls:
+                bracket_match = re.search(
+                    r"\[(get_time|list_notes|search_notes|open_app|web_search|create_note)\]",
+                    response.content,
+                    re.IGNORECASE,
+                )
+                if bracket_match:
+                    matched_tool = bracket_match.group(1).lower()
+                    tool_call = ToolCall(matched_tool, {})
+                    tool_res = self._run_tool(tool_call)
+                    formatted = format_tool_reply(matched_tool, tool_res)
+                    self.memory.add_assistant_message(formatted)
+                    return formatted
                 if tool_steps == 0 and has_clock_time_or_date(response.content):
                     clock_result = self._run_tool(ToolCall("get_time", {}))
                     clock_result = format_tool_reply("get_time", clock_result)

@@ -161,7 +161,6 @@ def _value(item: object, name: str, default: object) -> object:
     return default if val is None else val
 
 
-
 def _ensure_whisper_model(
     settings: Settings,
     progress: ProgressCallback,

@@ -51,11 +51,9 @@ def test_load_settings_uses_defaults(monkeypatch) -> None:
     assert settings.whisper_model == "base"
     assert settings.global_hotkey == "ctrl+space"
     assert not settings.start_with_windows
-    assert settings.allowed_apps == {
-        "calculator": "calc.exe",
-        "explorer": "explorer.exe",
-        "notepad": "notepad.exe",
-    }
+    from divyaraj.config import DEFAULT_ALLOWED_APPS
+
+    assert settings.allowed_apps == DEFAULT_ALLOWED_APPS
 
 
 def test_default_data_directory_uses_appdata(monkeypatch, tmp_path) -> None:

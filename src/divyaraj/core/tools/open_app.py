@@ -39,5 +39,15 @@ class OpenAppTool(Tool):
                 f"'{app_name}' is not allowlisted. Configured apps: "
                 f"{', '.join(sorted(allowed_apps)) or 'none'}."
             )
-        subprocess.Popen([executable], shell=False)
+        if executable.startswith(("http://", "https://")):
+            import webbrowser
+
+            webbrowser.open(executable)
+            return f"Opened {app_name} in your browser."
+        try:
+            subprocess.Popen([executable], shell=False)
+        except OSError:
+            import webbrowser
+
+            webbrowser.open(executable)
         return f"Opened {app_name}."
