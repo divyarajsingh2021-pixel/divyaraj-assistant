@@ -44,9 +44,37 @@ class OpenAppTool(Tool):
 
             webbrowser.open(executable)
             return f"Opened {app_name} in your browser."
+
+        if app_name == "idle" or executable == "idle":
+            import shutil
+
+            py_bin = (
+                shutil.which("pythonw")
+                or shutil.which("python")
+                or r"C:\Program Files\Python311\pythonw.exe"
+            )
+            subprocess.Popen([py_bin, "-m", "idlelib"])
+            return f"Opened {app_name}."
+
+        import os
+
+        if ":" in executable and not executable.endswith(".exe"):
+            if hasattr(os, "startfile"):
+                try:
+                    os.startfile(executable)
+                    return f"Opened {app_name}."
+                except Exception:
+                    pass
+
         try:
             subprocess.Popen([executable], shell=False)
         except OSError:
+            if hasattr(os, "startfile"):
+                try:
+                    os.startfile(executable)
+                    return f"Opened {app_name}."
+                except Exception:
+                    pass
             import webbrowser
 
             webbrowser.open(executable)
