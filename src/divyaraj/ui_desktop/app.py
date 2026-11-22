@@ -1,4 +1,4 @@
-"""Jarvis Command Center desktop interface for Divyaraj Assistant."""
+"""Divyaraj Command Center desktop interface for Divyaraj Assistant."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ class SystemMetrics:
 
 
 class DesktopWindow(ctk.CTk):
-    """Iron Man Jarvis-style Command Center interface for Divyaraj Assistant."""
+    """Sci-Fi Command Center interface for Divyaraj Assistant."""
 
     def __init__(
         self,
@@ -169,7 +169,7 @@ class DesktopWindow(ctk.CTk):
         self.recording = False
         self._retry_job: DesktopJob | None = None
 
-        self._build_jarvis_layout()
+        self._build_command_center_layout()
         self._start_integrations()
         self.protocol("WM_DELETE_WINDOW", self._minimize_to_tray)
         self.bind("<Control-Return>", self._send_shortcut)
@@ -212,8 +212,8 @@ class DesktopWindow(ctk.CTk):
         self.hotkey = listener
         return True
 
-    def _build_jarvis_layout(self) -> None:
-        """Build the full Iron Man Jarvis Command Center dashboard."""
+    def _build_command_center_layout(self) -> None:
+        """Build the full Divyaraj Command Center dashboard."""
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
