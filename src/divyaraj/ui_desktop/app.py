@@ -34,8 +34,9 @@ from divyaraj.ui_desktop.controller import (
     DesktopJob,
 )
 from divyaraj.ui_desktop.hotkey import GlobalHotkey, normalize_hotkey
-from divyaraj.ui_desktop.settings import save_desktop_settings, set_start_with_windows
+from divyaraj.ui_desktop.settings import save_desktop_settings
 from divyaraj.ui_desktop.single_instance import SingleInstanceGuard
+from divyaraj.ui_desktop.startup import set_start_with_windows
 from divyaraj.ui_desktop.tray import TrayController
 
 
@@ -236,7 +237,7 @@ class DesktopWindow(ctk.CTk):
 
         ctk.CTkLabel(
             brand_frame,
-            text="◈ DIVYARAJ",
+            text="[>] DIVYARAJ",
             font=ctk.CTkFont(family="Segoe UI", size=17, weight="bold"),
             text_color="#00d2ff",
         ).pack(side="left", padx=(0, 8))
@@ -254,7 +255,7 @@ class DesktopWindow(ctk.CTk):
 
         self.clock_label = ctk.CTkLabel(
             nav_center,
-            text=datetime.now().strftime("%A, %b %d, %Y  ●  %I:%M:%S %p"),
+            text=datetime.now().strftime("%A, %b %d, %Y  *  %I:%M:%S %p"),
             font=ctk.CTkFont(family="Consolas", size=11, weight="bold"),
             text_color="#00d2ff",
         )
@@ -322,7 +323,7 @@ class DesktopWindow(ctk.CTk):
 
         self.sys_status_badge = ctk.CTkLabel(
             right_frame,
-            text="● ALL SYSTEMS OPTIMAL",
+            text="* ALL SYSTEMS OPTIMAL",
             font=ctk.CTkFont(family="Consolas", size=10, weight="bold"),
             fg_color="#062217",
             text_color="#00ffaa",
@@ -459,10 +460,10 @@ class DesktopWindow(ctk.CTk):
         ).pack(anchor="w", padx=12, pady=(10, 6))
 
         services = [
-            ("Local Ollama (Qwen 2.5)", "● ONLINE", "#00ffaa"),
-            ("Speech-to-Text (Whisper)", "● READY", "#00d2ff"),
-            ("Voice Output (Piper TTS)", "● ONLINE", "#00ffaa"),
-            ("SQLite Memory Store", "● MOUNTED", "#00d2ff"),
+            ("Local Ollama (Qwen 2.5)", "* ONLINE", "#00ffaa"),
+            ("Speech-to-Text (Whisper)", "* READY", "#00d2ff"),
+            ("Voice Output (Piper TTS)", "* ONLINE", "#00ffaa"),
+            ("SQLite Memory Store", "* MOUNTED", "#00d2ff"),
         ]
         for name, status, color in services:
             row = ctk.CTkFrame(services_card, fg_color="transparent")
@@ -500,10 +501,10 @@ class DesktopWindow(ctk.CTk):
         ).pack(anchor="w", padx=12, pady=(10, 4))
 
         intel_text = (
-            f"• Model: {self.settings.ollama_model}\n"
-            "• Provider: Local Ollama\n"
-            "• Audio Latency: 0ms (Local)\n"
-            "• Security Mode: Safe Sandboxed"
+            f"- Model: {self.settings.ollama_model}\n"
+            "- Provider: Local Ollama\n"
+            "- Audio Latency: 0ms (Local)\n"
+            "- Security Mode: Safe Sandboxed"
         )
         ctk.CTkLabel(
             status_card,
@@ -581,12 +582,12 @@ class DesktopWindow(ctk.CTk):
         ).pack(anchor="w", padx=12, pady=(10, 6))
 
         actions = [
-            ("🎙 Voice Command", self._toggle_recording),
-            ("📁 Open File Explorer", lambda: self._quick_tool_action("explorer")),
-            ("🌐 Open Gmail", lambda: self._quick_tool_action("gmail")),
-            ("🔍 Web Search", lambda: self._quick_tool_action("web_search")),
-            ("📝 View Notes", lambda: self._quick_tool_action("notes")),
-            ("🕒 Current Time & Date", lambda: self._quick_tool_action("time")),
+            (" Voice Command", self._toggle_recording),
+            (" Open File Explorer", lambda: self._quick_tool_action("explorer")),
+            (" Open Gmail", lambda: self._quick_tool_action("gmail")),
+            (" Web Search", lambda: self._quick_tool_action("web_search")),
+            (" View Notes", lambda: self._quick_tool_action("notes")),
+            (" Current Time & Date", lambda: self._quick_tool_action("time")),
         ]
         for label, cmd in actions:
             ctk.CTkButton(
@@ -625,7 +626,7 @@ class DesktopWindow(ctk.CTk):
 
         self.mute_button = ctk.CTkButton(
             ctrl_card,
-            text="🔇 Mute Voice",
+            text=" Mute Voice",
             font=ctk.CTkFont(size=11, weight="bold"),
             fg_color="#10253d",
             hover_color="#1a3b60",
@@ -638,7 +639,7 @@ class DesktopWindow(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_card,
-            text="⚙ Settings & Hotkey",
+            text=" Settings & Hotkey",
             font=ctk.CTkFont(size=11),
             fg_color="#10253d",
             hover_color="#1a3b60",
@@ -650,7 +651,7 @@ class DesktopWindow(ctk.CTk):
 
         ctk.CTkButton(
             ctrl_card,
-            text="🛑 EMERGENCY STOP",
+            text=" EMERGENCY STOP",
             font=ctk.CTkFont(size=11, weight="bold"),
             fg_color="#3a1018",
             hover_color="#5e1522",
@@ -677,7 +678,7 @@ class DesktopWindow(ctk.CTk):
         # Central Prominent Voice Trigger
         self.mic_button = ctk.CTkButton(
             dock,
-            text="🎙  TALK TO DIVYARAJ",
+            text="  TALK TO DIVYARAJ",
             width=230,
             height=44,
             font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
@@ -726,14 +727,14 @@ class DesktopWindow(ctk.CTk):
 
         self.status_label = ctk.CTkLabel(
             status_bar,
-            text="SYSTEM READY  ●  IDLE",
+            text="SYSTEM READY  *  IDLE",
             font=ctk.CTkFont(family="Consolas", size=10, weight="bold"),
             text_color="#00ffaa",
         )
         self.status_label.grid(row=0, column=0, sticky="w")
 
         status_detail = (
-            "DIVYARAJ OS v1.0 | Weather: 28°C Clear | Network: Optimal | "
+            "DIVYARAJ OS v1.0 | Weather: 28 deg C Clear | Network: Optimal | "
             "Hotkey: Ctrl+Space"
         )
         ctk.CTkLabel(
@@ -821,10 +822,10 @@ class DesktopWindow(ctk.CTk):
                 status_text = "DIVYARAJ AI CORE"
                 core_color = "#00d2ff"
                 if self.recording:
-                    status_text = "● LISTENING..."
+                    status_text = "* LISTENING..."
                     core_color = "#00ffaa"
                 elif self.busy:
-                    status_text = "● THINKING..."
+                    status_text = "* THINKING..."
                     core_color = "#ffbb00"
 
                 self.core_canvas.create_text(
@@ -837,7 +838,7 @@ class DesktopWindow(ctk.CTk):
                 self.core_canvas.create_text(
                     cx,
                     cy + 12,
-                    text="MARK 85  ●  SYSTEM ACTIVE",
+                    text="MARK 85  *  SYSTEM ACTIVE",
                     fill="#527c9e",
                     font=("Consolas", 8, "bold"),
                 )
@@ -851,7 +852,7 @@ class DesktopWindow(ctk.CTk):
         if not self.shutting_down:
             try:
                 self.clock_label.configure(
-                    text=datetime.now().strftime("%A, %b %d, %Y  ●  %I:%M:%S %p")
+                    text=datetime.now().strftime("%A, %b %d, %Y  *  %I:%M:%S %p")
                 )
             except Exception:
                 pass
@@ -891,9 +892,9 @@ class DesktopWindow(ctk.CTk):
             self._send_text_as_user("search the web for latest tech news")
         elif action == "core_status":
             diag_summary = (
-                f"Core Diagnostics:\n• Model: {self.settings.ollama_model}\n"
-                "• Provider: Local Ollama\n• Whisper: base (int8)\n"
-                "• Voice: Piper offline\n• Memory: SQLite healthy"
+                f"Core Diagnostics:\n- Model: {self.settings.ollama_model}\n"
+                "- Provider: Local Ollama\n- Whisper: base (int8)\n"
+                "- Voice: Piper offline\n- Memory: SQLite healthy"
             )
             self._add_message("assistant", diag_summary)
 
@@ -913,7 +914,7 @@ class DesktopWindow(ctk.CTk):
             self.recording = False
             self.controller.stop_voice()
         self.busy = False
-        self.status_label.configure(text="SYSTEM READY  ●  IDLE", text_color="#00ffaa")
+        self.status_label.configure(text="SYSTEM READY  *  IDLE", text_color="#00ffaa")
         self._update_controls()
         self._add_message(
             "assistant", "Emergency Stop executed. All operations halted."
@@ -941,7 +942,7 @@ class DesktopWindow(ctk.CTk):
         speaker = "COMMANDER" if is_user else "DIVYARAJ"
         ctk.CTkLabel(
             bubble,
-            text=f"◈ {speaker}",
+            text=f"[>] {speaker}",
             font=ctk.CTkFont(family="Consolas", size=9, weight="bold"),
             text_color="#00d2ff" if is_user else "#00ffaa",
         ).pack(anchor="w", padx=12, pady=(6, 2))
@@ -991,7 +992,7 @@ class DesktopWindow(ctk.CTk):
         self.recording = True
         self.busy = True
         self.status_label.configure(
-            text="LISTENING  ●  VOICE ACTIVE", text_color="#00d2ff"
+            text="LISTENING  *  VOICE ACTIVE", text_color="#00d2ff"
         )
         self.controller.start_voice(speak=self._should_speak())
         self._update_controls()
@@ -1000,7 +1001,7 @@ class DesktopWindow(ctk.CTk):
         """Toggle spoken replies without changing chat output."""
         self.muted = not self.muted
         self.mute_button.configure(
-            text="🔊 Unmute Voice" if self.muted else "🔇 Mute Voice"
+            text=" Unmute Voice" if self.muted else " Mute Voice"
         )
 
     def _show_window(self) -> None:
@@ -1124,7 +1125,7 @@ class DesktopWindow(ctk.CTk):
             except queue.Empty:
                 break
             if event.kind == "status":
-                self.status_label.configure(text=f"STATUS  ●  {event.text.upper()}")
+                self.status_label.configure(text=f"STATUS  *  {event.text.upper()}")
                 if event.text == "Idle":
                     self.busy = False
                     self.recording = False
@@ -1174,7 +1175,7 @@ class DesktopWindow(ctk.CTk):
             return
         self.setup_cancel.clear()
         self._show_setup_window()
-        self._set_setup_progress("Checking Ollama and local speech models…", None)
+        self._set_setup_progress("Checking Ollama and local speech models...", None)
         self.setup_retry_button.grid_remove()
 
         def run_setup() -> None:
@@ -1230,7 +1231,7 @@ class DesktopWindow(ctk.CTk):
 
         self.setup_label = ctk.CTkLabel(
             window,
-            text="Checking Ollama…",
+            text="Checking Ollama...",
             wraplength=430,
             justify="left",
             text_color="#c0daf0",
@@ -1293,7 +1294,7 @@ class DesktopWindow(ctk.CTk):
                     self.setup_window.destroy()
                     self.setup_window = None
                 self.status_label.configure(
-                    text="SYSTEM READY  ●  IDLE", text_color="#00ffaa"
+                    text="SYSTEM READY  *  IDLE", text_color="#00ffaa"
                 )
                 self._update_controls()
             else:
@@ -1364,7 +1365,7 @@ class DesktopWindow(ctk.CTk):
         self._retry_job = None
         self.retry_button.grid_remove()
         self.busy = True
-        self.status_label.configure(text="STATUS  ●  THINKING", text_color="#ffbb00")
+        self.status_label.configure(text="STATUS  *  THINKING", text_color="#ffbb00")
         self.controller.retry(job)
         self._update_controls()
 
@@ -1379,7 +1380,7 @@ class DesktopWindow(ctk.CTk):
         self.send_button.configure(state="normal" if enabled else "disabled")
         if self.recording:
             self.mic_button.configure(
-                text="■  STOP LISTENING",
+                text="[X]  STOP LISTENING",
                 fg_color="#6e1322",
                 hover_color="#8f192d",
                 text_color="#ff6688",
@@ -1388,7 +1389,7 @@ class DesktopWindow(ctk.CTk):
             )
         else:
             self.mic_button.configure(
-                text="🎙  TALK TO DIVYARAJ",
+                text="  TALK TO DIVYARAJ",
                 fg_color="#0c3254",
                 hover_color="#124878",
                 text_color="#00d2ff",
