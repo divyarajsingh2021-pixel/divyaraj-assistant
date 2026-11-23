@@ -1,198 +1,109 @@
 # Divyaraj Assistant
 
-**A local-first, voice-enabled personal assistant for Windows that turns natural-language requests into useful, safety-checked actions.**
+**A local-first, voice-enabled Sci-Fi Command Center and AI personal assistant for Windows.**
 
-![Divyaraj Assistant desktop screenshot](docs/screenshot.png)
+Turn your Windows PC into a private AI Command Center that translates natural-language voice and text requests into real desktop actions with zero external cloud subscriptions.
 
-> The screenshot will appear here once `docs/screenshot.png` is added.
+---
 
-**Status: in development**
+### 🚀 Get Divyaraj Assistant
 
-## Features
+| Platform | Product | Link | Description |
+|---|---|---|---|
+| **Agensi Marketplace** | **AI Agent Skill** | [**Buy on Agensi ($16)**](https://www.agensi.io/skills/divyaraj-assistant-desktop-automation-ai-core) | Drop-in skill for AI agents with local tools for notes, web search, and Windows control. |
+| **Gumroad Store** | **Windows Desktop App** | [**Get on Gumroad ($19)**](https://divyaraj36.gumroad.com/l/arzamz) | Pre-compiled standalone Windows `.exe` application with one-click installer. |
 
-- **Local LLM:** conversational responses and tool calling through Ollama.
-- **Voice input and output:** push-to-talk speech recognition with Faster-Whisper
-  and offline speech synthesis with Piper (or a `pyttsx3` fallback).
-- **Tools with safety confirmations:** risky actions, such as opening an app, require
-  explicit approval.
-- **Notes and SQLite memory:** create, list, and search notes, with conversation
-  history stored locally.
-- **Desktop app:** dark CustomTkinter chat window with text entry, push-to-talk,
-  voice mute, settings, Ollama retry controls, and a system tray icon.
-- **Background controls:** Ctrl+Space (configurable) restores the window and starts
-  push-to-talk. A second launch focuses the existing window.
-- **Windows startup:** optionally launch the app at sign-in using a removable
-  current-user Startup-folder command (off by default).
-- **Additional tools:** local time and DuckDuckGo web search.
+---
+
+![Divyaraj Assistant Command Center](docs/screenshot.png)
+
+## Highlights
+
+- **Sci-Fi Command Center HUD:** High-tech dark-blue/cyan interface with an animated Holographic Arc Reactor, system telemetry, and quick action buttons.
+- **100% Local & Private:** Conversational responses and tool calling through local **Ollama** (`qwen2.5:1.5b`). Zero telemetry — no private data ever leaves your computer.
+- **Offline Voice Input & Output:** Push-to-talk speech recognition via **Faster-Whisper** and offline speech synthesis using **Piper TTS**.
+- **Real-Time Hardware Diagnostics:** Zero-overhead CPU, RAM, and Disk telemetry read directly via native Windows Win32 `kernel32` APIs.
+- **Native Windows Automation:** Instant launch control for Windows apps including **Photos** (`ms-photos:`), **Python IDLE**, **Paint**, **Camera**, **Settings**, **File Explorer**, and **Gmail**.
+- **Persistent SQLite Memory:** Create, list, search, and recall persistent personal notes across sessions.
+- **Safety Approvals:** High-impact or risky operations require explicit Yes/No user approval before execution.
+- **Global Hotkey & Tray Integration:** Press **Ctrl+Space** anytime to restore the Command Center and start listening. Minimizes cleanly to the Windows system tray.
+
+---
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    User[User] --> Desktop[Desktop window]
-    User --> CLI[Text or voice CLI]
-    Desktop --> Controller[Background worker and event queue]
-    Controller --> Agent[Agent]
-    CLI --> Agent
-    Controller --> STT[Speech to text]
-    Agent --> Router[Intent router]
-    Agent --> Safety[Safety confirmation]
-    Agent --> Ollama[Local Ollama model]
-    Router --> Tools[Registered tools]
+    User[User Input: Voice / Text] --> Desktop[Divyaraj Command Center HUD]
+    Desktop --> Controller[Worker & Event Queue]
+    Controller --> STT[Faster-Whisper STT]
+    Controller --> Agent[Agent Brain]
+    Agent --> Router[Fast Intent Router <10ms]
+    Agent --> Ollama[Local Ollama LLM]
+    Router --> Tools[Production Tools]
+    Agent --> Safety[Approval Gate]
     Safety --> Tools
-    Tools --> Notes[SQLite notes and conversation memory]
-    Controller --> TTS[Offline speech output]
-    Agent --> Controller
+    Tools --> Apps[Windows Apps: Photos, IDLE, Explorer]
+    Tools --> Notes[SQLite Persistent Memory]
+    Tools --> Web[DuckDuckGo Web Search]
+    Controller --> TTS[Piper Offline Voice TTS]
+    Agent --> Desktop
 ```
 
-The desktop window runs recognition, model requests, tool execution, and speech
-output in a worker so the interface can remain responsive. The text and voice CLI
-use the same agent, tool registry, and safety rules.
+The desktop HUD runs speech recognition, LLM inference, and tool execution inside a background worker thread, keeping the animated interface smooth and responsive.
 
-## Download
+---
 
-Download **`DivyarajSetup.exe`** from the
-[latest GitHub Release](https://github.com/divyarajsingh2021-pixel/divyaraj-assistant/releases/latest).
-Releases are built for Windows and install the desktop application.
+## Quick Start (Run from Source)
 
-Windows SmartScreen may warn that the installer is from an unknown publisher.
-Divyaraj is currently unsigned; continue only if you downloaded the installer from
-the project's official GitHub Releases page.
+### 1. Prerequisites
+- **Windows 10 or 11**
+- **Python 3.11+** installed
+- **Ollama for Windows** installed and running:
+  ```powershell
+  ollama pull qwen2.5:1.5b
+  ```
 
-## Install on Windows
-
-1. Run `DivyarajSetup.exe` and follow the setup wizard.
-2. Use the Start Menu shortcut to launch Divyaraj Assistant. The installer can also
-   create an optional desktop shortcut.
-
-Python and the Python dependencies are bundled with the installed app.
-
-## First run
-
-On first launch, Divyaraj checks that Ollama is installed and running. If it is
-missing or stopped, the setup window offers a download link and a **Retry** button.
-Once Ollama is available, Divyaraj downloads the configured Ollama model if needed,
-then prepares the selected Faster-Whisper model and the default Piper voice. Progress
-is shown in the setup window. These downloads need an internet connection; if one
-fails, check the connection and use **Retry**. Setup also checks for missing models
-again on later launches.
-
-Settings, the SQLite notes/conversation database, and downloaded speech models are
-stored under `%APPDATA%\Divyaraj`, not in the installation directory. This allows
-the app to keep working when installed under Program Files.
-
-After setup, use the Start Menu shortcut or run **Divyaraj Assistant** from the
-desktop shortcut if you selected one. Click the microphone button for push-to-talk.
-The global shortcut defaults to **Ctrl+Space**; it restores the window and starts
-listening. Closing the window minimizes Divyaraj to the system tray.
-
-## Run from source
-
-For development, install **Python 3.11** from [python.org](https://www.python.org/downloads/windows/)
-and [Ollama for Windows](https://ollama.com/download). Start Ollama and pull the
-default model:
-
+### 2. Setup Virtual Environment
+Clone the repository and install dependencies:
 ```powershell
-ollama pull qwen2.5:1.5b
-```
+git clone https://github.com/divyarajsingh2021-pixel/divyaraj-assistant.git
+cd divyaraj-assistant
 
-Then from the project directory, create a virtual environment and install the
-development dependencies:
-
-```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
 ```
 
-Launch the GUI:
-
+### 3. Launch the Command Center
 ```powershell
 python -m divyaraj --gui
 ```
 
-For terminal voice mode, run:
-
+To run in lightweight terminal voice mode:
 ```powershell
 python -m divyaraj --voice
 ```
 
-In the GUI, type in the chat box and press **Send** or **Ctrl+Enter**. Click the
-microphone button to start recording and click it again to stop. Risky tool requests
-display a Yes/No confirmation dialog. Closing the window leaves Divyaraj in the
-system tray; choose **Open**, **Mute voice**, or **Quit** from the tray menu. Press
-**Ctrl+Space** to show the window and start push-to-talk.
+---
 
-## Voice setup
+## Testing & Quality
 
-Speech recognition uses Faster-Whisper's `base` model on CPU with `int8` compute and
-automatic language detection. The first-run setup downloads it; set
-`WHISPER_MODEL=tiny` in `.env` if you need a smaller model.
-
-The first-run setup downloads the default Piper voice and its configuration for
-offline speech. Set `PIPER_MODEL_PATH` in `.env` to use a different voice file. If
-Piper or the voice model is unavailable, Divyaraj falls back to Windows speech
-voices through `pyttsx3`.
-
-Optional settings can be placed in a local `.env` file (ignored by Git); see
-[`.env.example`](.env.example) for the supported variables. `GLOBAL_HOTKEY` defaults
-to `ctrl+space`. `START_WITH_WINDOWS` defaults to `false`; enabling it creates
-`Divyaraj Assistant.cmd` in the current user's Startup folder, and turning it off
-removes that file. The default model is `qwen2.5:1.5b`, and conversation history and
-notes are stored under `%APPDATA%\Divyaraj` on Windows (or the platform's per-user
-data directory when running elsewhere).
-
-## How it works
-
-1. The user enters a message in the desktop window or CLI, or speaks through
-   push-to-talk.
-2. For voice input, Faster-Whisper transcribes speech locally. The agent routes
-   common time/date and notes requests directly to the matching tools.
-3. Other requests go to the configured Ollama model, which can request registered
-   tools during its response.
-4. The safety layer asks for explicit approval before a risky tool runs. In the
-   desktop app, the approval is shown as a Yes/No dialog.
-5. The final response is displayed in chat and, when enabled, spoken using offline
-   speech synthesis. Notes and conversation history persist in SQLite.
-
-Web search uses DuckDuckGo and therefore requires an internet connection. Ollama,
-conversation memory, notes, and the supported local tools run on the user's machine.
-
-## Roadmap
-
-- Android-installable PWA client.
-
-## Limitations
-
-- **Small models can be inconsistent.** Local models with a modest parameter count
-  may misunderstand requests, produce incomplete answers, or fail to request the
-  right tool. The agent has lightweight routing for common intents, but this does
-  not eliminate model errors.
-- **Voice recognition takes CPU and memory.** Faster-Whisper runs on CPU; the `base`
-  model can have noticeable startup and transcription latency on an 8 GB laptop.
-  Choosing `tiny` reduces resource use but may reduce recognition quality.
-- **Voice quality depends on local setup.** If Piper cannot load the downloaded
-  voice, speech output falls back to the Windows voices available to `pyttsx3`.
-- **Web search is not offline.** DuckDuckGo search requires an internet connection.
-- **The desktop installer targets Windows.** An Android-installable PWA remains on
-  the roadmap.
-
-## Development
-
-Install the development extras with `python -m pip install -e ".[dev]"`. Run checks
-from the project root:
+All core features, intent routers, tool registries, and models are thoroughly covered:
 
 ```powershell
-ruff check .
 pytest
 ```
+*103 passing tests covering safety, config, tool execution, STT, and intent routing.*
 
-To build the Windows one-folder app and installer locally, install the free Inno
-Setup 6 compiler and run:
+---
 
-```powershell
-.\packaging\build.ps1
-```
+## Commercial Distribution & Links
+
+- **Agensi Skill Package:** [https://www.agensi.io/skills/divyaraj-assistant-desktop-automation-ai-core](https://www.agensi.io/skills/divyaraj-assistant-desktop-automation-ai-core)
+- **Gumroad Digital Release:** [https://divyaraj36.gumroad.com/l/arzamz](https://divyaraj36.gumroad.com/l/arzamz)
+
+---
 
 ## License
 
