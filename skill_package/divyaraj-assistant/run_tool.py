@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 import subprocess
 import sys
@@ -50,7 +49,9 @@ def create_note(args: dict[str, Any]) -> str:
         raise ValueError("create_note requires non-empty 'title' and 'content'.")
     with _get_db() as conn:
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO notes (title, content) VALUES (?, ?)", (title, content))
+        cursor.execute(
+            "INSERT INTO notes (title, content) VALUES (?, ?)", (title, content)
+        )
         conn.commit()
         note_id = cursor.lastrowid
     return f"Created note #{note_id}: {title}"
@@ -59,7 +60,9 @@ def create_note(args: dict[str, Any]) -> str:
 def list_notes(args: dict[str, Any]) -> str:
     with _get_db() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT id, title, content, created_at FROM notes ORDER BY id ASC")
+        cursor.execute(
+            "SELECT id, title, content, created_at FROM notes ORDER BY id ASC"
+        )
         rows = cursor.fetchall()
     if not rows:
         return "No notes found in the database."
@@ -77,7 +80,8 @@ def search_notes(args: dict[str, Any]) -> str:
     with _get_db() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT id, title, content, created_at FROM notes WHERE title LIKE ? OR content LIKE ? ORDER BY id DESC",
+            "SELECT id, title, content, created_at FROM notes "
+            "WHERE title LIKE ? OR content LIKE ? ORDER BY id DESC",
             (like_query, like_query),
         )
         rows = cursor.fetchall()
@@ -96,7 +100,9 @@ def open_app(args: dict[str, Any]) -> str:
     executable = ALLOWED_APPS.get(app_key)
     if not executable:
         available = ", ".join(sorted(ALLOWED_APPS.keys()))
-        raise ValueError(f"'{app_key}' is not allowlisted. Available applications: {available}")
+        raise ValueError(
+            f"'{app_key}' is not allowlisted. Available applications: {available}"
+        )
     try:
         subprocess.Popen([executable], shell=False)
         return f"Successfully opened {app_key} ({executable})."
@@ -106,7 +112,8 @@ def open_app(args: dict[str, Any]) -> str:
 
 def get_time(args: dict[str, Any]) -> str:
     now = datetime.now().astimezone()
-    return f"Current local time: {now.strftime('%A, %B %d, %Y %I:%M:%S %p %Z')} (ISO: {now.isoformat(timespec='seconds')})"
+    formatted = now.strftime("%A, %B %d, %Y %I:%M:%S %p %Z")
+    return f"Current local time: {formatted} (ISO: {now.isoformat(timespec='seconds')})"
 
 
 def web_search(args: dict[str, Any]) -> str:
@@ -115,25 +122,36 @@ def web_search(args: dict[str, Any]) -> str:
         raise ValueError("web_search requires a non-empty 'query'.")
     try:
         from duckduckgo_search import DDGS
+
         results = DDGS().text(query, max_results=3)
         if not results:
             return "No web results found."
         items = []
         for res in results[:3]:
-            items.append(f"Title: {res.get('title')}\nURL: {res.get('href')}\nSnippet: {res.get('body')}")
+            items.append(
+                f"Title: {res.get('title')}\nURL: {res.get('href')}\n"
+                f"Snippet: {res.get('body')}"
+            )
         return "\n\n".join(items)
     except Exception as err:
         # Fallback to urllib DuckDuckGo instant answer API
         import urllib.parse
         import urllib.request
+
         url = f"https://api.duckduckgo.com/?q={urllib.parse.quote(query)}&format=json&no_html=1&skip_disambig=1"
-        req = urllib.request.Request(url, headers={"User-Agent": "DivyarajAssistant/1.0"})
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "DivyarajAssistant/1.0"}
+        )
         with urllib.request.urlopen(req, timeout=5) as response:
             data = json.loads(response.read().decode("utf-8"))
             abstract = data.get("AbstractText") or data.get("Heading")
             if abstract:
-                return f"DuckDuckGo Answer:\n{abstract}\nSource: {data.get('AbstractURL', '')}"
-            return f"DuckDuckGo search completed without direct abstract. (Error details: {err})"
+                source = data.get("AbstractURL", "")
+                return f"DuckDuckGo Answer:\n{abstract}\nSource: {source}"
+            return (
+                "DuckDuckGo search completed without direct abstract. "
+                f"(Error details: {err})"
+            )
 
 
 TOOLS = {
@@ -154,7 +172,11 @@ def main() -> None:
 
     tool_name = sys.argv[1].strip()
     if tool_name not in TOOLS:
-        print(f"Error: Unknown tool '{tool_name}'. Available tools: {', '.join(sorted(TOOLS.keys()))}", file=sys.stderr)
+        print(
+            f"Error: Unknown tool '{tool_name}'. Available tools: "
+            f"{', '.join(sorted(TOOLS.keys()))}",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     args: dict[str, Any] = {}
@@ -167,6 +189,7 @@ def main() -> None:
         except Exception:
             try:
                 import ast
+
                 parsed = ast.literal_eval(raw_args)
                 if isinstance(parsed, dict):
                     args = parsed
