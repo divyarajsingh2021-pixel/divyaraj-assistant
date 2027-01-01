@@ -103,3 +103,21 @@ def test_load_settings_rejects_invalid_app_allowlist(monkeypatch) -> None:
 
     with pytest.raises(ValueError, match="JSON object"):
         load_settings()
+
+
+def test_load_settings_rejects_non_string_allowlist_value(monkeypatch) -> None:
+    """Non-string values in ALLOWED_APPS fail clearly."""
+    monkeypatch.setenv("ALLOWED_APPS", '{"editor": 123}')
+    with pytest.raises(ValueError, match="string names to paths"):
+        load_settings()
+
+
+def test_load_settings_rejects_invalid_speech_max_characters(monkeypatch) -> None:
+    """SPEECH_MAX_CHARACTERS must be a positive integer."""
+    monkeypatch.setenv("SPEECH_MAX_CHARACTERS", "abc")
+    with pytest.raises(ValueError, match="positive integer"):
+        load_settings()
+    monkeypatch.setenv("SPEECH_MAX_CHARACTERS", "0")
+    with pytest.raises(ValueError, match="positive integer"):
+        load_settings()
+

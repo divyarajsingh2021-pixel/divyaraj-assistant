@@ -173,3 +173,24 @@ def test_voice_turn_waits_for_stop_signal_and_emits_transcript() -> None:
     assert _read_until(events, "reply").text == "It's 10 PM."
     assert agent.messages == ["tell me the time"]
     assert controller.close()
+
+
+def test_cancel_pending_drains_queued_jobs() -> None:
+    """cancel_pending drops queued jobs before the worker processes them."""
+    import queue as _q
+    from threading import Event
+
+    from divyaraj.ui_desktop.controller import DesktopController, DesktopJob
+
+    ctrl = DesktopController.__new__(DesktopController)
+    ctrl._jobs = _q.Queue()
+    ctrl._recording_stop = Event()
+    ctrl._state_lock = __import__("threading").Lock()
+    ctrl._jobs.put(DesktopJob(kind="text", message="one"))
+    ctrl._jobs.put(DesktopJob(kind="text", message="two"))
+
+    ctrl.cancel_pending()
+
+    assert ctrl._recording_stop.is_set()
+    assert ctrl._jobs.empty()
+

@@ -27,5 +27,6 @@ def save_desktop_settings(
         raise ValueError("Whisper model must not be empty.")
     if not values["GLOBAL_HOTKEY"]:
         raise ValueError("Global hotkey must not be empty.")
+    env_path.parent.mkdir(parents=True, exist_ok=True)
     for key, value in values.items():
         set_key(str(env_path), key, value)

@@ -110,9 +110,12 @@ def load_settings() -> Settings:
         except json.JSONDecodeError as error:
             raise ValueError("ALLOWED_APPS must be a valid JSON object.") from error
         if not isinstance(parsed_allowed_apps, dict) or not all(
-            isinstance(name, str) for name in parsed_allowed_apps
+            isinstance(name, str) and isinstance(exe, str) and exe.strip()
+            for name, exe in parsed_allowed_apps.items()
         ):
-            raise ValueError("ALLOWED_APPS must be a JSON object with string keys.")
+            raise ValueError(
+                "ALLOWED_APPS must be a JSON object mapping string names to paths."
+            )
     else:
         parsed_allowed_apps = DEFAULT_ALLOWED_APPS
     return Settings(
@@ -134,5 +137,19 @@ def load_settings() -> Settings:
         start_with_windows=os.environ.get("START_WITH_WINDOWS", "false").casefold()
         in {"1", "true", "yes", "on"},
         piper_model_path=piper_model_path,
-        speech_max_characters=int(os.environ.get("SPEECH_MAX_CHARACTERS", "240")),
+        speech_max_characters=_parse_positive_int("SPEECH_MAX_CHARACTERS", 240),
     )
+
+
+def _parse_positive_int(env_name: str, default: int) -> int:
+    """Read a positive integer environment variable with a clear error."""
+    raw = os.environ.get(env_name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw)
+    except ValueError as error:
+        raise ValueError(f"{env_name} must be a positive integer.") from error
+    if value <= 0:
+        raise ValueError(f"{env_name} must be a positive integer.")
+    return value

@@ -264,7 +264,11 @@ def _download_file(
     try:
         with httpx.stream("GET", url, follow_redirects=True, timeout=30) as response:
             response.raise_for_status()
-            total = int(response.headers.get("content-length", 0))
+            raw_length = response.headers.get("content-length", "0")
+            try:
+                total = max(0, int(raw_length))
+            except ValueError:
+                total = 0
             completed = 0
             with temporary_path.open("wb") as model_file:
                 for chunk in response.iter_bytes(chunk_size=1024 * 256):

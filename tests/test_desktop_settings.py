@@ -59,3 +59,11 @@ def test_save_desktop_settings_rejects_empty_models(
         )
 
     assert not env_path.exists()
+
+
+def test_save_desktop_settings_creates_parent_directory(tmp_path: Path) -> None:
+    """Missing parent directory is created before writing .env."""
+    env_path = tmp_path / "nested" / "dir" / ".env"
+    save_desktop_settings("qwen2.5:1.5b", True, "base", env_path)
+    assert env_path.is_file()
+

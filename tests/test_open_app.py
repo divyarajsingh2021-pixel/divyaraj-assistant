@@ -35,3 +35,23 @@ def test_open_app_rejects_unlisted_programs(monkeypatch) -> None:
     with pytest.raises(ValueError, match="not allowlisted"):
         open_app.OpenAppTool().run({"app": "cmd.exe"})
     launch.assert_not_called()
+
+
+def test_open_app_raises_when_launch_fails(monkeypatch) -> None:
+    """Launch failures raise instead of falsely reporting success."""
+    monkeypatch.setattr(
+        open_app,
+        "load_settings",
+        lambda: Settings(allowed_apps={"editor": "C:/Missing/editor.exe"}),
+    )
+
+    def fail_popen(*args, **kwargs):
+        raise OSError("not found")
+
+    monkeypatch.setattr(open_app.subprocess, "Popen", fail_popen)
+    monkeypatch.setattr(open_app.os, "startfile", None, raising=False)
+    monkeypatch.delattr(open_app.os, "startfile", raising=False)
+
+    with pytest.raises(RuntimeError, match="Could not open editor"):
+        open_app.OpenAppTool().run({"app": "editor"})
+
