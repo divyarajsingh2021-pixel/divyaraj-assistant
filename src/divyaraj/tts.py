@@ -65,6 +65,8 @@ def format_for_speech(text: str) -> str:
 
 def shorten_for_speech(text: str, max_characters: int = 240) -> str:
     """Keep spoken replies concise while leaving full text visible in chat."""
+    if max_characters <= 0:
+        return ""
     formatted = format_for_speech(text)
     if len(formatted) <= max_characters:
         return formatted

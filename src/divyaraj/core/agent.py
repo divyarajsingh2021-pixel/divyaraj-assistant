@@ -128,7 +128,11 @@ class Agent:
                 )
                 if bracket_match:
                     matched_tool = bracket_match.group(1).lower()
-                    tool_call = ToolCall(matched_tool, {})
+                    tool_call = _instruction_tool_call(
+                        matched_tool,
+                        normalized_message,
+                        route_intent(normalized_message, self.allowed_apps),
+                    )
                     tool_res = self._run_tool(tool_call)
                     formatted = format_tool_reply(matched_tool, tool_res)
                     self.memory.add_assistant_message(formatted)

@@ -1,10 +1,35 @@
 """Allowlisted desktop application launcher."""
 
+import os
+import re
+import shutil
 import subprocess
+import webbrowser
 
 from divyaraj.config import load_settings
 from divyaraj.core.tools.base import Tool
 from divyaraj.core.tools.registry import register
+
+_URI_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:(?![\\/])")
+
+
+def _launch_uri(executable: str, app_name: str) -> str:
+    """Open an http(s) URL or OS URI scheme, raising if no handler succeeds."""
+    if executable.startswith(("http://", "https://")):
+        if not webbrowser.open(executable):
+            raise RuntimeError(f"Could not open {app_name} in your browser.")
+        return f"Opened {app_name} in your browser."
+
+    if hasattr(os, "startfile"):
+        try:
+            os.startfile(executable)
+            return f"Opened {app_name}."
+        except OSError as error:
+            raise RuntimeError(f"Could not open {app_name}: {error}") from error
+
+    if webbrowser.open(executable):
+        return f"Opened {app_name}."
+    raise RuntimeError(f"Could not open {app_name}: no handler available.")
 
 
 @register
@@ -39,43 +64,32 @@ class OpenAppTool(Tool):
                 f"'{app_name}' is not allowlisted. Configured apps: "
                 f"{', '.join(sorted(allowed_apps)) or 'none'}."
             )
-        if executable.startswith(("http://", "https://")):
-            import webbrowser
 
-            webbrowser.open(executable)
-            return f"Opened {app_name} in your browser."
+        if _URI_SCHEME_RE.match(executable):
+            return _launch_uri(executable, app_name)
 
         if app_name == "idle" or executable == "idle":
-            import shutil
-
             py_bin = (
                 shutil.which("pythonw")
                 or shutil.which("python")
                 or r"C:\Program Files\Python311\pythonw.exe"
             )
-            subprocess.Popen([py_bin, "-m", "idlelib"])
+            try:
+                subprocess.Popen([py_bin, "-m", "idlelib"], shell=False)
+            except OSError as error:
+                raise RuntimeError(f"Could not open {app_name}: {error}") from error
             return f"Opened {app_name}."
-
-        import os
-
-        if ":" in executable and not executable.endswith(".exe"):
-            if hasattr(os, "startfile"):
-                try:
-                    os.startfile(executable)
-                    return f"Opened {app_name}."
-                except Exception:
-                    pass
 
         try:
             subprocess.Popen([executable], shell=False)
-        except OSError:
+            return f"Opened {app_name}."
+        except OSError as popen_error:
             if hasattr(os, "startfile"):
                 try:
                     os.startfile(executable)
                     return f"Opened {app_name}."
-                except Exception:
+                except OSError:
                     pass
-            import webbrowser
-
-            webbrowser.open(executable)
-        return f"Opened {app_name}."
+            raise RuntimeError(
+                f"Could not open {app_name}: {popen_error}"
+            ) from popen_error

@@ -123,6 +123,7 @@ class DesktopController:
         self._text_to_speech = text_to_speech
         self._jobs: queue.Queue[DesktopJob | None] = queue.Queue()
         self._recording_stop: Event | None = None
+        self._state_lock = Lock()
         self._closed = Event()
         self._thread = Thread(target=self._run, name="divyaraj-desktop", daemon=True)
         self._thread.start()
@@ -135,16 +136,28 @@ class DesktopController:
     def start_voice(self, *, speak: bool) -> None:
         """Queue a push-to-talk turn and retain its stop signal."""
         self._ensure_open()
-        if self._recording_stop is not None:
-            return
-        stop_event = Event()
-        self._recording_stop = stop_event
+        with self._state_lock:
+            if self._recording_stop is not None:
+                return
+            stop_event = Event()
+            self._recording_stop = stop_event
         self._jobs.put(DesktopJob(kind="voice", speak=speak, stop_event=stop_event))
 
     def stop_voice(self) -> None:
         """Stop the current recording when the user clicks the mic again."""
-        if self._recording_stop is not None:
-            self._recording_stop.set()
+        with self._state_lock:
+            stop_event = self._recording_stop
+        if stop_event is not None:
+            stop_event.set()
+
+    def cancel_pending(self) -> None:
+        """Stop active voice capture and drop any queued turns."""
+        self.stop_voice()
+        while True:
+            try:
+                self._jobs.get_nowait()
+            except queue.Empty:
+                break
 
     def resolve_confirmation(
         self,
@@ -207,7 +220,8 @@ class DesktopController:
                 )
             finally:
                 if job.stop_event is not None:
-                    self._recording_stop = None
+                    with self._state_lock:
+                        self._recording_stop = None
                 self.events.put(DesktopEvent(kind="status", text="Idle"))
 
     def _process(self, job: DesktopJob) -> None:

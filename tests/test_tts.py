@@ -137,3 +137,11 @@ def test_muted_replies_do_not_load_or_speak() -> None:
     tts.speak("Do not say this.", muted=True)
 
     assert engine.spoken == []
+
+
+def test_shorten_for_speech_non_positive_limit() -> None:
+    """Non-positive max_characters returns an empty string cleanly."""
+    from divyaraj.tts import shorten_for_speech
+
+    assert shorten_for_speech("hello world", max_characters=0) == ""
+
